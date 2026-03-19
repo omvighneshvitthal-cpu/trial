@@ -8,7 +8,30 @@ class MainView(tk.Tk):
         super().__init__()
         self.title("Smart-Task Academic Project Manager")
         self.geometry("800x600")
+        self.configure(bg="black")
         self.controller = None
+        
+        # Theme Configuration
+        style = ttk.Style(self)
+        try:
+            style.theme_use('clam')
+        except Exception:
+            pass
+            
+        bg_col = "black"
+        fg_col = "orange"
+        
+        style.configure('.', background=bg_col, foreground=fg_col, fieldbackground=bg_col, insertcolor=fg_col)
+        style.configure('TFrame', background=bg_col)
+        style.configure('TLabel', background=bg_col, foreground=fg_col)
+        style.configure('TButton', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
+        style.map('TButton', background=[('active', '#ffb04f')])
+        style.configure('TNotebook', background=bg_col, borderwidth=0)
+        style.configure('TNotebook.Tab', background=bg_col, foreground=fg_col)
+        style.map('TNotebook.Tab', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
+        style.configure('Treeview', background=bg_col, fieldbackground=bg_col, foreground=fg_col)
+        style.configure('Treeview.Heading', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
+        style.map('Treeview', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
         
         # Notebook for Tabs
         self.notebook = ttk.Notebook(self)
@@ -44,7 +67,7 @@ class MainView(tk.Tk):
         self.lbl_pending = ttk.Label(self.dashboard_frame, text="Pending: 0", font=("Helvetica", 14))
         self.lbl_pending.pack(pady=5)
         
-        self.lbl_next_deadline = ttk.Label(self.dashboard_frame, text="Next Deadline: None", font=("Helvetica", 14, "bold"), foreground="red")
+        self.lbl_next_deadline = ttk.Label(self.dashboard_frame, text="Next Deadline: None", font=("Helvetica", 14, "bold"), foreground="#ff4500")
         self.lbl_next_deadline.pack(pady=20)
         
     def update_dashboard(self, stats):
@@ -102,7 +125,12 @@ class MainView(tk.Tk):
         self.update_calendar(tasks)
         
     def setup_calendar_view(self):
-        self.calendar = Calendar(self.calendar_frame, selectmode='day', date_pattern='yyyy-mm-dd')
+        self.calendar = Calendar(self.calendar_frame, selectmode='day', date_pattern='yyyy-mm-dd',
+                                 background='black', foreground='orange', 
+                                 headersbackground='orange', headersforeground='black', 
+                                 normalbackground='black', normalforeground='orange', 
+                                 weekendbackground='black', weekendforeground='orange',
+                                 bordercolor='orange', selectbackground='orange', selectforeground='black')
         self.calendar.pack(fill="both", expand=True, padx=20, pady=20)
         
     def update_calendar(self, tasks):
@@ -120,6 +148,7 @@ class MainView(tk.Tk):
         popup = tk.Toplevel(self)
         popup.title("Task Details")
         popup.geometry("300x400")
+        popup.configure(bg="black")
         popup.grab_set() # Modal Popup Handling
         
         ttk.Label(popup, text="Title:").pack(pady=5)
