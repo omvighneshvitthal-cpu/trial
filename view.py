@@ -27,18 +27,21 @@ class MainView(tk.Tk):
         self.tasks_frame = ttk.Frame(self.notebook)
         self.calendar_frame = ttk.Frame(self.notebook)
         self.history_frame = ttk.Frame(self.notebook)
+        self.timer_frame = ttk.Frame(self.notebook)
         self.settings_frame = ttk.Frame(self.notebook)
         
         self.notebook.add(self.dashboard_frame, text="Dashboard")
         self.notebook.add(self.tasks_frame, text="Task Management")
         self.notebook.add(self.calendar_frame, text="Calendar")
         self.notebook.add(self.history_frame, text="History")
+        self.notebook.add(self.timer_frame, text="Timer")
         self.notebook.add(self.settings_frame, text="Settings")
         
         self.setup_dashboard()
         self.setup_tasks_view()
         self.setup_calendar_view()
         self.setup_history_view()
+        self.setup_timer_view()
         self.setup_settings_view()
 
         self.set_dark_mode()
@@ -203,6 +206,62 @@ class MainView(tk.Tk):
                 except ValueError:
                     pass
         self.calendar.tag_config("deadline", background="red", foreground="white")
+        
+    def setup_timer_view(self):
+        self.timer_running = False
+        self.time_left = 25 * 60  # 25 minutes default Pomodoro
+        
+        lbl_title = ttk.Label(self.timer_frame, text="Pomodoro Timer", font=("Helvetica", 18, "bold"))
+        lbl_title.pack(pady=20)
+        
+        self.lbl_timer = ttk.Label(self.timer_frame, text="25:00", font=("Helvetica", 48, "bold"))
+        self.lbl_timer.pack(pady=20)
+        
+        controls_frame = ttk.Frame(self.timer_frame)
+        controls_frame.pack(pady=10)
+        
+        btn_start_timer = ttk.Button(controls_frame, text="Start", command=self.start_timer)
+        btn_start_timer.pack(side="left", padx=10)
+        
+        btn_pause_timer = ttk.Button(controls_frame, text="Pause", command=self.pause_timer)
+        btn_pause_timer.pack(side="left", padx=10)
+        
+        btn_reset_timer = ttk.Button(controls_frame, text="Reset", command=self.reset_timer)
+        btn_reset_timer.pack(side="left", padx=10)
+        
+        btn_short_break = ttk.Button(controls_frame, text="Short Break (5m)", command=self.set_short_break)
+        btn_short_break.pack(side="left", padx=10)
+
+    def update_timer_display(self):
+        mins, secs = divmod(self.time_left, 60)
+        self.lbl_timer.config(text=f"{mins:02d}:{secs:02d}")
+
+    def countdown(self):
+        if self.timer_running and self.time_left > 0:
+            self.time_left -= 1
+            self.update_timer_display()
+            self.after(1000, self.countdown)
+        elif self.time_left == 0 and self.timer_running:
+            self.timer_running = False
+            messagebox.showinfo("Pomodoro", "Time's up!")
+
+    def start_timer(self):
+        if not self.timer_running and self.time_left > 0:
+            self.timer_running = True
+            self.countdown()
+
+    def pause_timer(self):
+        self.timer_running = False
+
+    def reset_timer(self):
+        self.timer_running = False
+        self.time_left = 25 * 60
+        self.update_timer_display()
+        
+    def set_short_break(self):
+        self.timer_running = False
+        self.time_left = 5 * 60
+        self.update_timer_display()
         
     def open_task_popup(self, task=None):
         popup = tk.Toplevel(self)
