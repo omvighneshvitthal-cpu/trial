@@ -26,16 +26,19 @@ class MainView(tk.Tk):
         self.dashboard_frame = ttk.Frame(self.notebook)
         self.tasks_frame = ttk.Frame(self.notebook)
         self.calendar_frame = ttk.Frame(self.notebook)
+        self.history_frame = ttk.Frame(self.notebook)
         self.settings_frame = ttk.Frame(self.notebook)
         
         self.notebook.add(self.dashboard_frame, text="Dashboard")
         self.notebook.add(self.tasks_frame, text="Task Management")
         self.notebook.add(self.calendar_frame, text="Calendar")
+        self.notebook.add(self.history_frame, text="History")
         self.notebook.add(self.settings_frame, text="Settings")
         
         self.setup_dashboard()
         self.setup_tasks_view()
         self.setup_calendar_view()
+        self.setup_history_view()
         self.setup_settings_view()
 
         self.set_dark_mode()
@@ -143,10 +146,20 @@ class MainView(tk.Tk):
         for row in self.tree.get_children():
             self.tree.delete(row)
             
+        if hasattr(self, 'history_tree'):
+            for row in self.history_tree.get_children():
+                self.history_tree.delete(row)
+            
         due_soon_date = datetime.now().strftime("%Y-%m-%d")
         
         for t in tasks:
             values = (t.id, t.title, t.description, t.deadline, t.priority, t.status)
+            
+            # Populate History tree for completed tasks
+            if t.status == "Completed" and hasattr(self, 'history_tree'):
+                self.history_tree.insert("", "end", values=values)
+            
+            # Populate main Task Management tree
             tag = ""
             if t.status == "Pending" and t.deadline and t.deadline <= due_soon_date:
                 tag = "urgent"
@@ -155,6 +168,26 @@ class MainView(tk.Tk):
         self.tree.tag_configure("urgent", foreground="red")
             
         self.update_calendar(tasks)
+        
+    def setup_history_view(self):
+        lbl_title = ttk.Label(self.history_frame, text="Completed Tasks", font=("Helvetica", 18, "bold"))
+        lbl_title.pack(pady=20)
+        
+        columns = ("id", "title", "description", "deadline", "priority", "status")
+        self.history_tree = ttk.Treeview(self.history_frame, columns=columns, show='headings')
+        self.history_tree.heading("id", text="ID")
+        self.history_tree.heading("title", text="Title")
+        self.history_tree.heading("description", text="Description")
+        self.history_tree.heading("deadline", text="Deadline")
+        self.history_tree.heading("priority", text="Priority")
+        self.history_tree.heading("status", text="Status")
+        
+        self.history_tree.column("id", width=30)
+        self.history_tree.column("deadline", width=100)
+        self.history_tree.column("priority", width=80)
+        self.history_tree.column("status", width=80)
+        
+        self.history_tree.pack(fill='both', expand=True, pady=10, padx=10)
         
     def setup_calendar_view(self):
         self.calendar = Calendar(self.calendar_frame, selectmode='day', date_pattern='yyyy-mm-dd')
