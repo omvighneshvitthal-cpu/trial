@@ -8,31 +8,17 @@ class MainView(tk.Tk):
         super().__init__()
         self.title("Smart-Task Academic Project Manager")
         self.geometry("800x600")
-        self.configure(bg="black")
         self.controller = None
+        self.current_bg = "black"
+        self.configure(bg=self.current_bg)
         
         # Theme Configuration
-        style = ttk.Style(self)
+        self.style = ttk.Style(self)
         try:
-            style.theme_use('clam')
+            self.style.theme_use('clam')
         except Exception:
             pass
             
-        bg_col = "black"
-        fg_col = "orange"
-        
-        style.configure('.', background=bg_col, foreground=fg_col, fieldbackground=bg_col, insertcolor=fg_col)
-        style.configure('TFrame', background=bg_col)
-        style.configure('TLabel', background=bg_col, foreground=fg_col)
-        style.configure('TButton', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
-        style.map('TButton', background=[('active', '#ffb04f')])
-        style.configure('TNotebook', background=bg_col, borderwidth=0)
-        style.configure('TNotebook.Tab', background=bg_col, foreground=fg_col)
-        style.map('TNotebook.Tab', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
-        style.configure('Treeview', background=bg_col, fieldbackground=bg_col, foreground=fg_col)
-        style.configure('Treeview.Heading', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
-        style.map('Treeview', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
-        
         # Notebook for Tabs
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(fill='both', expand=True, padx=10, pady=10)
@@ -40,14 +26,60 @@ class MainView(tk.Tk):
         self.dashboard_frame = ttk.Frame(self.notebook)
         self.tasks_frame = ttk.Frame(self.notebook)
         self.calendar_frame = ttk.Frame(self.notebook)
+        self.settings_frame = ttk.Frame(self.notebook)
         
         self.notebook.add(self.dashboard_frame, text="Dashboard")
         self.notebook.add(self.tasks_frame, text="Task Management")
         self.notebook.add(self.calendar_frame, text="Calendar")
+        self.notebook.add(self.settings_frame, text="Settings")
         
         self.setup_dashboard()
         self.setup_tasks_view()
         self.setup_calendar_view()
+        self.setup_settings_view()
+
+        self.set_dark_mode()
+        
+    def apply_theme(self, bg_col, fg_col, active_btn):
+        self.current_bg = bg_col
+        self.configure(bg=bg_col)
+        self.style.configure('.', background=bg_col, foreground=fg_col, fieldbackground=bg_col, insertcolor=fg_col)
+        self.style.configure('TFrame', background=bg_col)
+        self.style.configure('TLabel', background=bg_col, foreground=fg_col)
+        self.style.configure('TButton', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
+        self.style.map('TButton', background=[('active', active_btn)])
+        self.style.configure('TNotebook', background=bg_col, borderwidth=0)
+        self.style.configure('TNotebook.Tab', background=bg_col, foreground=fg_col)
+        self.style.map('TNotebook.Tab', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
+        self.style.configure('Treeview', background=bg_col, fieldbackground=bg_col, foreground=fg_col)
+        self.style.configure('Treeview.Heading', background=fg_col, foreground=bg_col, font=('Helvetica', 10, 'bold'))
+        self.style.map('Treeview', background=[('selected', fg_col)], foreground=[('selected', bg_col)])
+        
+        if hasattr(self, 'calendar'):
+            try:
+                self.calendar.configure(background=bg_col, foreground=fg_col,
+                                     headersbackground=fg_col, headersforeground=bg_col, 
+                                     normalbackground=bg_col, normalforeground=fg_col, 
+                                     weekendbackground=bg_col, weekendforeground=fg_col,
+                                     bordercolor=fg_col, selectbackground=fg_col, selectforeground=bg_col)
+            except Exception:
+                pass
+                
+    def set_dark_mode(self):
+        self.apply_theme('black', 'orange', '#ffb04f')
+
+    def set_light_mode(self):
+        self.apply_theme('white', 'black', '#e0e0e0')
+        
+    def setup_settings_view(self):
+        lbl_title = ttk.Label(self.settings_frame, text="Settings", font=("Helvetica", 18, "bold"))
+        lbl_title.pack(pady=20)
+        
+        btn_dark = ttk.Button(self.settings_frame, text="Dark Mode", command=self.set_dark_mode)
+        btn_dark.pack(pady=10)
+        
+        btn_light = ttk.Button(self.settings_frame, text="Light Mode", command=self.set_light_mode)
+        btn_light.pack(pady=10)
         
     def set_controller(self, controller):
         self.controller = controller
@@ -125,12 +157,7 @@ class MainView(tk.Tk):
         self.update_calendar(tasks)
         
     def setup_calendar_view(self):
-        self.calendar = Calendar(self.calendar_frame, selectmode='day', date_pattern='yyyy-mm-dd',
-                                 background='black', foreground='orange', 
-                                 headersbackground='orange', headersforeground='black', 
-                                 normalbackground='black', normalforeground='orange', 
-                                 weekendbackground='black', weekendforeground='orange',
-                                 bordercolor='orange', selectbackground='orange', selectforeground='black')
+        self.calendar = Calendar(self.calendar_frame, selectmode='day', date_pattern='yyyy-mm-dd')
         self.calendar.pack(fill="both", expand=True, padx=20, pady=20)
         
     def update_calendar(self, tasks):
@@ -148,7 +175,7 @@ class MainView(tk.Tk):
         popup = tk.Toplevel(self)
         popup.title("Task Details")
         popup.geometry("300x400")
-        popup.configure(bg="black")
+        popup.configure(bg=self.current_bg)
         popup.grab_set() # Modal Popup Handling
         
         ttk.Label(popup, text="Title:").pack(pady=5)

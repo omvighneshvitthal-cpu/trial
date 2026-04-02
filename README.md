@@ -7,6 +7,7 @@ Smart-Task is a desktop application designed for university students to manage t
 - **Task Management**: Full CRUD capability with a priority ranking and status tracking.
 - **Deadline Tracker & Calendar**: Integrated calendar view showing upcoming deadlines color-coded based on urgency.
 - **Dashboard**: High-level statistical summary showing total tasks, pending tasks, completed tasks, and upcoming deadlines.
+- **Settings**: Adjust application preferences, including toggling between Light and Dark themes.
 - **Robust UI**: Input validation and alert dialogues utilizing Tkinter messageboxes.
 
 ## Installation
